@@ -131,7 +131,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35179308,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35180140,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -224,6 +224,18 @@ const engine = new Engine(GODOT_CONFIG);
 		const startButton = document.getElementById('start');
 		startButton.focus();
 		startButton.addEventListener('click', () => {
+			// plein écran par défaut, demandé pendant le clic (seul moment où le navigateur l'accorde) ;
+			// le joueur peut le couper dans les paramètres du jeu, qui retiennent son choix dans localStorage
+			try {
+				if (localStorage.getItem('goh_fullscreen') !== '0' && document.documentElement.requestFullscreen) {
+					document.documentElement.requestFullscreen().then(() => {
+						// Chrome et Edge : Échap reste au jeu (pause) ; un appui long sur Échap sort du plein écran
+						if (navigator.keyboard && navigator.keyboard.lock) {
+							navigator.keyboard.lock(['Escape']).catch(() => {});
+						}
+					}).catch(() => {});
+				}
+			} catch (e) {}
 			startButton.remove();
 			setStatusMode('progress');
 			engine.startGame({
