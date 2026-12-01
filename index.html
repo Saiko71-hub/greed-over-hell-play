@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
@@ -38,7 +38,7 @@ body {
 }
 
 #status {
-	background-color: #242424;
+	background-color: #0a090c;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -89,6 +89,25 @@ body {
 	text-align: center;
 	z-index: 1;
 }
+
+#start {
+	position: absolute;
+	left: 50%;
+	bottom: 12%;
+	transform: translateX(-50%);
+	z-index: 2;
+	padding: 0.9rem 2.4rem;
+	font: 600 1.25rem/1.2 'Trebuchet MS', Arial, sans-serif;
+	letter-spacing: 0.08em;
+	color: #1a1016;
+	background: #e3c77e;
+	border: 3px solid #8a5a2b;
+	border-radius: 0.4rem;
+	box-shadow: 0 0 0 3px #1a1016, 0 0 24px rgba(227, 199, 126, 0.45);
+	cursor: pointer;
+}
+#start:hover, #start:focus { background: #f2dc9c; outline: none; }
+#start small { display: block; margin-top: 0.3rem; font-size: 0.75rem; font-weight: 400; letter-spacing: 0.02em; }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -104,14 +123,15 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<img id="status-splash" class="show-image--true fullsize--false use-filter--false" src="index.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
+			<button id="start" type="button">CLIQUER POUR JOUER<small>Click to play · son activé</small></button>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35102700,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35156388,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -198,8 +218,15 @@ const engine = new Engine(GODOT_CONFIG);
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
 	} else {
-		setStatusMode('progress');
-		engine.startGame({
+		// le jeu (et son audio) ne démarre qu'après un clic : sinon le navigateur peut garder le son bloqué
+		setStatusMode('notice');
+		statusNotice.style.display = 'none';
+		const startButton = document.getElementById('start');
+		startButton.focus();
+		startButton.addEventListener('click', () => {
+			startButton.remove();
+			setStatusMode('progress');
+			engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
@@ -212,9 +239,11 @@ const engine = new Engine(GODOT_CONFIG);
 		}).then(() => {
 			setStatusMode('hidden');
 		}, displayFailureNotice);
+		}, { once: true });
 	}
 }());
 		</script>
 	</body>
 </html>
+
 
